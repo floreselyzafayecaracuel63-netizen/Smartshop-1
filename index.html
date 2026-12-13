@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartShop — Pharmacy & School Inventory</title>
+  <style>
+    :root {
+      --pink-dark: #9d174d;
+      --pink-deep: #be185d;
+      --pink-main: #ec4899;
+      --pink-hover: #db2777;
+      --pink-soft: #fdf2f8;
+      --pink-tint: #fce7f3;
+      --pink-border: #f9a8d4;
+      --bg-page: #fff8fb;
+      --card-bg: #ffffff;
+      --input-bg: #fdf6fa;
+      --border-gray: #e9d8e2;
+      --text-dark: #261620;
+      --text-muted: #7a5c6e;
+      --green-action: #15803d;
+      --amber-alert: #d97706;
+      --red-action: #dc2626;
+      --shadow: 0 10px 28px rgba(157, 23, 77, 0.09);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; background-color: var(--bg-page); color: var(--text-dark); min-height: 100vh; }
+    .hidden { display: none !important; }
+    #loginView { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at top right, #fce7f3 0%, var(--bg-page) 55%); }
+    .login-card { width: 100%; max-width: 440px; background: var(--card-bg); border-radius: 20px; overflow: hidden; box-shadow: var(--shadow); border: 1px solid var(--border-gray); }
+    .login-banner { background: linear-gradient(135deg, var(--pink-dark), var(--pink-main)); color: #ffffff; padding: 28px 24px; text-align: center; }
+    .login-banner .icon { font-size: 46px; line-height: 1; margin-bottom: 10px; }
+    .login-banner h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.4px; }
+    .login-banner p { font-size: 13px; color: #fbcfe8; margin-top: 4px; }
+    .login-body { padding: 24px 28px 28px; }
+    .role-pills { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px; }
+    .role-pill { padding: 8px 6px; border-radius: 10px; border: 1px solid var(--border-gray); background: var(--input-bg); color: var(--text-muted); font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s ease; }
+    .role-pill.active { background: var(--pink-soft); border-color: var(--pink-main); color: var(--pink-deep); }
+    .form-group { margin-bottom: 14px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--text-dark); margin-bottom: 5px; }
+    input, select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border-gray); background: var(--input-bg); color: var(--text-dark); font-size: 13.5px; font-family: inherit; outline: none; transition: border-color 0.15s, box-shadow 0.15s; }
+    input:focus, select:focus { border-color: var(--pink-main); box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.16); background: #ffffff; }
+    .btn { border: none; border-radius: 10px; padding: 10px 14px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: transform 0.08s ease, background-color 0.15s ease; font-family: inherit; }
+    .btn:active { transform: scale(0.98); }
+    .btn-pink { background: var(--pink-main); color: #ffffff; }
+    .btn-pink:hover { background: var(--pink-hover); }
+    .btn-login { width: 100%; padding: 12px; border-radius: 12px; font-size: 14px; margin-top: 4px; }
+    .btn-green { background: var(--green-action); color: #ffffff; }
+    .btn-green:hover { background: #166534; }
+    .btn-red { background: var(--red-action); color: #ffffff; }
+    .btn-red:hover { background: #b91c1c; }
+    .btn-light { background: #ffffff; color: var(--pink-dark); }
+    .btn-light:hover { background: var(--pink-soft); }
+    .btn-logout { background: rgba(255, 255, 255, 0.16); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35); }
+    .btn-logout:hover { background: rgba(255, 255, 255, 0.26); }
+    #dashboardView { max-width: 1420px; margin: 0 auto; padding: 14px 16px 24px; }
+    .top-nav { background: linear-gradient(135deg, var(--pink-dark), var(--pink-main)); color: #ffffff; border-radius: 14px; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; box-shadow: var(--shadow); margin-bottom: 12px; }
+    .nav-brand { display: flex; align-items: center; gap: 10px; font-size: 18px; font-weight: 800; }
+    .session-badge { background: rgba(255, 255, 255, 0.16); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+    .nav-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 12px; }
+    .kpi-card { background: var(--card-bg); border: 1px solid var(--border-gray); border-left: 4px solid var(--pink-main); border-radius: 12px; padding: 12px 14px; }
+    .kpi-label { font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.3px; }
+    .kpi-value { font-size: 20px; font-weight: 800; color: var(--pink-dark); margin-top: 3px; }
+    .workspace-grid { display: grid; grid-template-columns: 380px 1fr; gap: 12px; align-items: start; }
+    .sidebar-col { display: flex; flex-direction: column; gap: 12px; }
+    .card { background: var(--card-bg); border: 1px solid var(--border-gray); border-radius: 14px; padding: 14px; box-shadow: 0 2px 10px rgba(157, 23, 77, 0.04); }
+    .card-header { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--pink-deep); margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--pink-tint); }
+    .toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .category-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .cat-pill { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border-gray); background: var(--input-bg); color: var(--text-muted); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .cat-pill.active { background: var(--pink-main); border-color: var(--pink-main); color: #ffffff; }
+    .search-box { width: 240px; max-width: 100%; }
+    .table-wrap { border: 1px solid var(--border-gray); border-radius: 10px; overflow: auto; max-height: 540px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead th { position: sticky; top: 0; background: var(--pink-soft); color: var(--pink-dark); font-size: 12px; font-weight: 800; text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-gray); z-index: 1; }
+    thead th.center, tbody td.center { text-align: center; }
+    tbody td { padding: 9px 12px; border-bottom: 1px solid #f6ebf1; }
+    tbody tr { cursor: pointer; }
+    tbody tr:hover { background: #fff4fa; }
+    tbody tr.selected { background: var(--pink-tint); color: var(--pink-dark); font-weight: 700; }
+    .status-in { color: var(--green-action); font-weight: 700; font-size: 12px; }
+    .status-low { color: var(--amber-alert); font-weight: 700; font-size: 12px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .selected-box { padding: 8px 10px; border-radius: 8px; background: var(--input-bg); border: 1px dashed var(--pink-border); font-size: 12.5px; font-style: italic; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .selected-box.active { font-style: normal; font-weight: 700; color: var(--pink-dark); background: var(--pink-soft); border-style: solid; }
+    .mono-log { background: var(--input-bg); border: 1px solid var(--border-gray); border-radius: 10px; padding: 8px 10px; font-family: Consolas, "Courier New", monospace; font-size: 12px; line-height: 1.45; min-height: 110px; max-height: 170px; overflow-y: auto; white-space: pre-wrap; }
+    .mono-alert { color: var(--amber-alert); }
+    #toastContainer { position: fixed; bottom: 18px; right: 18px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; max-width: 350px; }
+    .toast { background: var(--text-dark); color: #ffffff; padding: 11px 14px; border-radius: 10px; font-size: 12.5px; font-weight: 600; border-left: 4px solid var(--pink-main); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16); }
+    @media (max-width: 1024px) { .workspace-grid { grid-template-columns: 1fr; } .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 560px) { .kpi-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <section id="loginView">
+    <div class="login-card">
+      <div class="login-banner"><div class="icon">🛍️</div><h1>SmartShop</h1><p>Pharmacy &amp; School Supplies Inventory System</p></div>
+      <div class="login-body">
+        <label>Quick Role Preset</label>
+        <div class="role-pills">
+          <button type="button" class="role-pill active" data-role="Buyer" data-user="Buyer">Buyer</button>
+          <button type="button" class="role-pill" data-role="Seller" data-user="Seller">Seller</button>
+          <button type="button" class="role-pill" data-role="Admin" data-user="Admin">Admin</button>
+        </div>
+        <div class="form-group"><label for="txtUser">Username</label><input id="txtUser" type="text" value="Buyer" placeholder="Enter username" /></div>
+        <div class="form-group"><label for="txtPass">Password (1234)</label><input id="txtPass" type="password" value="1234" placeholder="Enter password (1234)" /></div>
+        <button id="btnLogin" type="button" class="btn btn-pink btn-login">Sign In to SmartShop →</button>
+      </div>
+    </div>
+  </section>
+  <section id="dashboardView" class="hidden">
+    <header class="top-nav">
+      <div class="nav-brand"><span>🛍️ SmartShop</span><span id="lblSession" class="session-badge"></span></div>
+      <div class="nav-actions"><button id="btnSeed1000" type="button" class="btn btn-light hidden">⚡ Load 1,000 Items</button><button id="btnLogout" type="button" class="btn btn-logout">Logout</button></div>
+    </header>
+    <div class="kpi-grid">
+      <div class="kpi-card"><div class="kpi-label">Total Products (BST / Hash)</div><div id="kpiProducts" class="kpi-value">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Pending Orders (FIFO)</div><div id="kpiOrders" class="kpi-value">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Low-Stock Alerts (Min-Heap)</div><div id="kpiLowStock" class="kpi-value">0</div></div>
+      <div class="kpi-card"><div class="kpi-label">Completed Sales</div><div id="kpiSales" class="kpi-value">₱0.00</div></div>
+    </div>
+    <div class="workspace-grid">
+      <aside class="sidebar-col">
+        <div class="card"><div id="rolePanelTitle" class="card-header">ROLE CONTROLS</div><div id="rolePanelBody"></div></div>
+        <div class="card"><div class="card-header">CUSTOMER ORDER LINE (FIFO QUEUE)</div><div id="txtFifoQueue" class="mono-log"></div></div>
+        <div class="card"><div class="card-header">LOW-STOCK MIN-HEAP &amp; LIFO UNDO STACK</div><div id="txtAlertsAndStack" class="mono-log mono-alert"></div></div>
+      </aside>
+      <main class="card">
+        <div class="card-header">PRODUCT CATALOG (BINARY SEARCH TREE — IN-ORDER TRAVERSAL)</div>
+        <div class="toolbar">
+          <div class="category-pills" id="categoryPills">
+            <button type="button" class="cat-pill active" data-cat="All Categories">All Categories</button>
+            <button type="button" class="cat-pill" data-cat="Pharmacy">Pharmacy</button>
+            <button type="button" class="cat-pill" data-cat="School Supply">School Supply</button>
+            <button type="button" class="cat-pill" data-cat="Warehouse">Warehouse</button>
+          </div>
+          <input id="txtSearchItem" class="search-box" type="text" placeholder="Search product or SKU..." />
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>SKU ID</th><th>Product Name</th><th>Category</th><th>Price</th><th class="center">Stock</th><th class="center">Status</th></tr></thead><tbody id="catalogBody"></tbody></table></div>
+      </main>
+    </div>
+  </section>
+  <div id="toastContainer"></div>
+  <script>
+    class SimpleHashTable {
+      constructor(size = 16) { this.buckets = Array.from({ length: size }, () => []); }
+      hash(key) { let h = 0; const s = String(key).toLowerCase(); for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % this.buckets.length; return h; }
+      put(key, value) { const bucket = this.buckets[this.hash(key)]; const existing = bucket.find(entry => entry[0].toLowerCase() === String(key).toLowerCase()); if (existing) existing[1] = value; else bucket.push([key, value]); }
+      get(key) { const found = this.buckets[this.hash(key)].find(entry => entry[0].toLowerCase() === String(key).toLowerCase()); return found ? found[1] : null; }
+      remove(key) { const idx = this.hash(key); this.buckets[idx] = this.buckets[idx].filter(entry => entry[0].toLowerCase() !== String(key).toLowerCase()); }
+      size() { return this.buckets.reduce((sum, b) => sum + b.filter(x => x[1] !== null).length, 0); }
+    }
+    class BSTNode { constructor(product) { this.product = product; this.left = null; this.right = null; } }
+    class ProductBST {
+      constructor() { this.root = null; }
+      insert(product) { this.root = this._insertRec(this.root, product); }
+      _insertRec(node, product) { if (!node) return new BSTNode(product); const cmp = product.name.localeCompare(node.product.name, undefined, { sensitivity: "base" }); if (cmp < 0 || (cmp === 0 && product.id < node.product.id)) node.left = this._insertRec(node.left, product); else node.right = this._insertRec(node.right, product); return node; }
+      removeById(productId) { const all = this.getInOrder(); this.root = null; for (const p of all) if (p.id !== productId) this.insert(p); }
+      getInOrder() { const result = []; const traverse = node => { if (!node) return; traverse(node.left); result.push(node.product); traverse(node.right); }; traverse(this.root); return result; }
+    }
+    class FifoOrderQueue {
+      constructor() { this.items = []; }
+      enqueue(order) { this.items.push(order); }
+      dequeue() { return this.items.shift() || null; }
+      getAllPending() { return [...this.items]; }
+      size() { return this.items.length; }
+    }
+    class MinHeapLowStock {
+      constructor(threshold = 15) { this.threshold = threshold; this.heap = []; }
+      rebuild(products) { this.heap = products.filter(p => p.stock <= this.threshold); this.heap.sort((a, b) => a.stock - b.stock || a.name.localeCompare(b.name)); }
+      getSortedAlerts() { return [...this.heap]; }
+      size() { return this.heap.length; }
+    }
+    class LifoUndoStack {
+      constructor() { this.stack = []; }
+      push(action) { this.stack.push(action); }
+      pop() { return this.stack.pop() || null; }
+      newestFirst() { return [...this.stack].reverse(); }
+    }
+    class InventoryEngine {
+      constructor() { this.productTable = new SimpleHashTable(64); this.catalogTree = new ProductBST(); this.orderQueue = new FifoOrderQueue(); this.lowStockHeap = new MinHeapLowStock(15); this.undoStack = new LifoUndoStack(); this.orderCounter = 1; this.totalRevenue = 0; this.seedInitialProducts(); }
+      seedInitialProducts() {
+        const initial = [
+          ["SKU-101", "Paracetamol 500mg Tablet", "Pharmacy", 5, 45],
+          ["SKU-102", "Amoxicillin 250mg Capsule", "Pharmacy", 12.5, 12],
+          ["SKU-103", "Cetirizine 10mg Antihistamine", "Pharmacy", 8, 8],
+          ["SKU-104", "Bond Paper Short (Ream)", "School Supply", 185, 30],
+          ["SKU-105", "Gel Pen Black 0.5mm", "School Supply", 15, 14],
+          ["SKU-106", "Spiral Notebook 80 Leaves", "School Supply", 35, 25],
+          ["SKU-107", "Stretch Film Roll Heavy Duty", "Warehouse", 240, 9],
+          ["SKU-108", "Corrugated Shipping Box Medium", "Warehouse", 28, 60]
+        ];
+        for (const [id, name, category, price, stock] of initial) { const prod = { id, name, category, price, stock }; this.productTable.put(id, prod); this.catalogTree.insert(prod); }
+        this.lowStockHeap.rebuild(this.catalogTree.getInOrder());
+      }
+      addProduct(id, name, category, price, stock) {
+        if (!id || !name) return { ok: false, msg: "SKU ID at Product Name ay kailangan." };
+        if (this.productTable.get(id)) return { ok: false, msg: `Mayroon nang SKU ${id}.` };
+        const prod = { id, name, category, price: Number(price), stock: Number(stock) }; this.productTable.put(id, prod); this.catalogTree.insert(prod); this.undoStack.push({ type: "ADD", product: { ...prod } }); this.lowStockHeap.rebuild(this.catalogTree.getInOrder()); return { ok: true, msg: `Naidagdag ang ${name} (${id}).` };
+      }
+      deleteProduct(id) {
+        const existing = this.productTable.get(id); if (!existing) return { ok: false, msg: "Pumili muna ng produkto sa table." };
+        this.undoStack.push({ type: "DELETE", product: { ...existing } }); this.productTable.remove(id); this.catalogTree.removeById(id); this.lowStockHeap.rebuild(this.catalogTree.getInOrder()); return { ok: true, msg: `Natanggal ang ${existing.name}.` };
+      }
+      restockProduct(id, qty) {
+        const prod = this.productTable.get(id); if (!prod) return { ok: false, msg: "Pumili muna ng produkto." };
+        const addQty = Number(qty); if (!addQty || addQty <= 0) return { ok: false, msg: "Ilagay ang valid na restock quantity." };
+        const prevStock = prod.stock; prod.stock += addQty; this.undoStack.push({ type: "RESTOCK", id: prod.id, prevStock }); this.lowStockHeap.rebuild(this.catalogTree.getInOrder()); return { ok: true, msg: `Nadagdagan ng ${addQty} ang stock ng ${prod.name}.` };
+      }
+      placeOrder(id, qty, customerName) {
+        const prod = this.productTable.get(id); if (!prod) return { ok: false, msg: "Pumili muna ng produkto sa catalog." };
+        const orderQty = Number(qty); if (!orderQty || orderQty <= 0) return { ok: false, msg: "Ilagay ang valid na quantity." };
+        if (prod.stock < orderQty) return { ok: false, msg: `Kulang ang stock ng ${prod.name} (${prod.stock} available).` };
+        const order = { orderId: `ORD-${String(this.orderCounter++).padStart(3, "0")}`, customer: customerName || "Customer", sku: prod.id, productName: prod.name, qty: orderQty, total: prod.price * orderQty }; this.orderQueue.enqueue(order); return { ok: true, msg: `Na-enqueue ang ${order.orderId} para sa ${prod.name} (x${orderQty}).` };
+      }
+      processNextOrder() {
+        const next = this.orderQueue.dequeue(); if (!next) return { ok: false, msg: "Walang pending order sa FIFO queue." };
+        const prod = this.productTable.get(next.sku); if (!prod || prod.stock < next.qty) return { ok: false, msg: `Hindi ma-process ang ${next.orderId}: kulang ang stock.` };
+        const prevStock = prod.stock; prod.stock -= next.qty; this.totalRevenue += next.total; this.undoStack.push({ type: "ORDER", id: prod.id, prevStock, amount: next.total }); this.lowStockHeap.rebuild(this.catalogTree.getInOrder()); return { ok: true, msg: `Na-process ang ${next.orderId} (+₱${next.total.toFixed(2)}).` };
+      }
+      undoLastAction() {
+        const last = this.undoStack.pop(); if (!last) return { ok: false, msg: "Walang action na pwede i-undo." };
+        if (last.type === "ADD") { this.productTable.remove(last.product.id); this.catalogTree.removeById(last.product.id); }
+        else if (last.type === "DELETE") { const restored = { ...last.product }; this.productTable.put(restored.id, restored); this.catalogTree.insert(restored); }
+        else if (last.type === "RESTOCK") { const prod = this.productTable.get(last.id); if (prod) prod.stock = last.prevStock; }
+        else if (last.type === "ORDER") { const prod = this.productTable.get(last.id); if (prod) { prod.stock = last.prevStock; this.totalRevenue = Math.max(0, this.totalRevenue - last.amount); } }
+        this.lowStockHeap.rebuild(this.catalogTree.getInOrder()); return { ok: true, msg: `Na-undo ang huling ${last.type} action.` };
+      }
+      seed1000Items() {
+        const cats = ["Pharmacy", "School Supply", "Warehouse"];
+        for (let i = 1; i <= 1000; i++) { const id = `SKU-${1000 + i}`; const name = `Item ${String(i).padStart(4, "0")} — ${cats[i % 3]}`; const category = cats[i % 3]; const price = Number(((i % 50) + 1) * 5).toFixed(2); const stock = (i * 7) % 65; if (!this.productTable.get(id)) { const prod = { id, name, category, price: Number(price), stock }; this.productTable.put(id, prod); this.catalogTree.insert(prod); } }
+        this.lowStockHeap.rebuild(this.catalogTree.getInOrder());
+      }
+    }
+    const engine = new InventoryEngine();
+    let currentRole = "Buyer", currentUser = "Buyer", selectedSku = null, selectedCategory = "All Categories";
+    const loginView = document.getElementById("loginView"), dashboardView = document.getElementById("dashboardView"), txtUser = document.getElementById("txtUser"), txtPass = document.getElementById("txtPass"), btnLogin = document.getElementById("btnLogin"), btnLogout = document.getElementById("btnLogout"), btnSeed1000 = document.getElementById("btnSeed1000");
+    function showToast(message) { const container = document.getElementById("toastContainer"), toast = document.createElement("div"); toast.className = "toast"; toast.textContent = message; container.appendChild(toast); setTimeout(() => toast.remove(), 3000); }
+    document.querySelectorAll(".role-pill").forEach(pill => pill.addEventListener("click", () => { document.querySelectorAll(".role-pill").forEach(p => p.classList.remove("active")); pill.classList.add("active"); currentRole = pill.dataset.role; txtUser.value = pill.dataset.user; }));
+    function performLogin() {
+      const user = txtUser.value.trim(), pass = txtPass.value.trim();
+      if (!user) { showToast("Ilagay muna ang username."); return; }
+      if (pass !== "1234") { showToast("Maling password. Gamitin ang 1234."); return; }
+      const lowerUser = user.toLowerCase(); if (lowerUser.includes("admin")) currentRole = "Admin"; else if (lowerUser.includes("seller")) currentRole = "Seller"; else if (lowerUser.includes("buyer")) currentRole = "Buyer";
+      currentUser = user; loginView.classList.add("hidden"); dashboardView.classList.remove("hidden"); document.getElementById("lblSession").textContent = `${currentUser} (${currentRole})`; btnSeed1000.classList.toggle("hidden", currentRole !== "Admin"); renderRolePanel(); renderAll(); showToast(`Welcome, ${currentUser} (${currentRole})!`);
+    }
+    btnLogin.addEventListener("click", performLogin);
+    txtPass.addEventListener("keydown", e => { if (e.key === "Enter") performLogin(); });
+    btnLogout.addEventListener("click", () => { selectedSku = null; dashboardView.classList.add("hidden"); loginView.classList.remove("hidden"); });
+    btnSeed1000.addEventListener("click", () => { engine.seed1000Items(); renderAll(); showToast("Nagdagdag ng hanggang 1,000 items sa catalog."); });
+    function renderRolePanel() {
+      const title = document.getElementById("rolePanelTitle"), body = document.getElementById("rolePanelBody"); title.textContent = `${currentRole.toUpperCase()} CONTROLS`;
+      if (currentRole === "Buyer") {
+        body.innerHTML = `<div class="form-group"><label>Selected Product</label><div id="selectedProductBox" class="selected-box">Click any product row in the catalog</div></div><div class="form-group"><label for="buyerQty">Order Quantity</label><input id="buyerQty" type="number" min="1" value="1" /></div><button id="btnPlaceOrder" type="button" class="btn btn-pink" style="width:100%;">Place Order to FIFO Queue</button>`;
+        document.getElementById("btnPlaceOrder").addEventListener("click", () => { const res = engine.placeOrder(selectedSku, document.getElementById("buyerQty").value, currentUser); showToast(res.msg); renderAll(); });
+      } else if (currentRole === "Seller") {
+        body.innerHTML = `<div class="form-group"><label>Selected Product</label><div id="selectedProductBox" class="selected-box">Click any product row to restock</div></div><div class="form-group"><label for="sellerRestockQty">Restock Quantity (+)</label><input id="sellerRestockQty" type="number" min="1" value="10" /></div><div class="grid-2" style="margin-bottom:8px;"><button id="btnRestock" type="button" class="btn btn-green">Restock Item</button><button id="btnProcessOrder" type="button" class="btn btn-pink">Process FIFO</button></div><button id="btnUndoSeller" type="button" class="btn btn-light" style="width:100%; border:1px solid var(--border-gray);">Undo Last Action (LIFO)</button>`;
+        document.getElementById("btnRestock").addEventListener("click", () => { const res = engine.restockProduct(selectedSku, document.getElementById("sellerRestockQty").value); showToast(res.msg); renderAll(); });
+        document.getElementById("btnProcessOrder").addEventListener("click", () => { const res = engine.processNextOrder(); showToast(res.msg); renderAll(); });
+        document.getElementById("btnUndoSeller").addEventListener("click", () => { const res = engine.undoLastAction(); showToast(res.msg); renderAll(); });
+      } else {
+        body.innerHTML = `<div class="form-group"><label>Selected Product</label><div id="selectedProductBox" class="selected-box">Click any row to delete</div></div><div class="grid-2"><div class="form-group"><label for="newSku">SKU ID</label><input id="newSku" type="text" placeholder="SKU-201" /></div><div class="form-group"><label for="newCat">Category</label><select id="newCat"><option value="Pharmacy">Pharmacy</option><option value="School Supply">School Supply</option><option value="Warehouse">Warehouse</option></select></div></div><div class="form-group"><label for="newName">Product Name</label><input id="newName" type="text" placeholder="e.g. Ibuprofen 200mg" /></div><div class="grid-2"><div class="form-group"><label for="newPrice">Price (₱)</label><input id="newPrice" type="number" step="0.01" min="0" value="10.00" /></div><div class="form-group"><label for="newStock">Initial Stock</label><input id="newStock" type="number" min="0" value="20" /></div></div><div class="grid-2" style="margin-bottom:8px;"><button id="btnAddProd" type="button" class="btn btn-green">Add Product</button><button id="btnDelProd" type="button" class="btn btn-red">Delete Selected</button></div><button id="btnUndoAdmin" type="button" class="btn btn-light" style="width:100%; border:1px solid var(--border-gray);">Undo Last Action (LIFO)</button>`;
+        document.getElementById("btnAddProd").addEventListener("click", () => { const id = document.getElementById("newSku").value.trim(), name = document.getElementById("newName").value.trim(), category = document.getElementById("newCat").value, price = document.getElementById("newPrice").value, stock = document.getElementById("newStock").value; const res = engine.addProduct(id, name, category, price, stock); showToast(res.msg); if (res.ok) { document.getElementById("newSku").value = ""; document.getElementById("newName").value = ""; } renderAll(); });
+        document.getElementById("btnDelProd").addEventListener("click", () => { const res = engine.deleteProduct(selectedSku); if (res.ok) selectedSku = null; showToast(res.msg); renderAll(); });
+        document.getElementById("btnUndoAdmin").addEventListener("click", () => { const res = engine.undoLastAction(); showToast(res.msg); renderAll(); });
+      }
+      updateSelectedBox();
+    }
+    function updateSelectedBox() {
+      const box = document.getElementById("selectedProductBox"); if (!box) return;
+      if (!selectedSku) { box.textContent = "Click any product row in the catalog"; box.classList.remove("active"); return; }
+      const prod = engine.productTable.get(selectedSku);
+      if (prod) { box.textContent = `${prod.id} — ${prod.name} (₱${prod.price.toFixed(2)}, Stock: ${prod.stock})`; box.classList.add("active"); }
+      else { box.textContent = "Click any product row in the catalog"; box.classList.remove("active"); }
+    }
+    function renderCatalog() {
+      const query = document.getElementById("txtSearchItem").value.trim().toLowerCase(), tbody = document.getElementById("catalogBody");
+      const items = engine.catalogTree.getInOrder().filter(p => (selectedCategory === "All Categories" || p.category === selectedCategory) && (!query || p.id.toLowerCase().includes(query) || p.name.toLowerCase().includes(query)));
+      tbody.innerHTML = items.map(p => { const isLow = p.stock <= engine.lowStockHeap.threshold, isSel = p.id === selectedSku; return `<tr data-id="${p.id}" class="${isSel ? "selected" : ""}"><td>${p.id}</td><td>${p.name}</td><td>${p.category}</td><td>₱${p.price.toFixed(2)}</td><td class="center">${p.stock}</td><td class="center"><span class="${isLow ? "status-low" : "status-in"}">${isLow ? "Low Stock" : "In Stock"}</span></td></tr>`; }).join("");
+      tbody.querySelectorAll("tr").forEach(tr => tr.addEventListener("click", () => { selectedSku = tr.dataset.id; renderCatalog(); updateSelectedBox(); }));
+    }
+    function renderAll() {
+      renderCatalog(); updateSelectedBox();
+      const pending = engine.orderQueue.getAllPending(), lowAlerts = engine.lowStockHeap.getSortedAlerts(), undoList = engine.undoStack.newestFirst();
+      document.getElementById("kpiProducts").textContent = engine.productTable.size();
+      document.getElementById("kpiOrders").textContent = pending.length;
+      document.getElementById("kpiLowStock").textContent = lowAlerts.length;
+      document.getElementById("kpiSales").textContent = `₱${engine.totalRevenue.toFixed(2)}`;
+      document.getElementById("txtFifoQueue").textContent = pending.length ? pending.map((o, idx) => `${idx + 1}. [${o.orderId}] ${o.productName} x${o.qty} — ${o.customer} (₱${o.total.toFixed(2)})`).join("\n") : "No pending customer orders in queue.";
+      const lowText = lowAlerts.length ? "LOW STOCK:\n" + lowAlerts.map(p => `• ${p.name} (${p.id}): ${p.stock} left`).join("\n") : "LOW STOCK: None";
+      const undoText = undoList.length ? "\n\nUNDO STACK (TOP FIRST):\n" + undoList.slice(0, 5).map(a => `• ${a.type}`).join("\n") : "\n\nUNDO STACK: Empty";
+      document.getElementById("txtAlertsAndStack").textContent = lowText + undoText;
+    }
+    document.querySelectorAll(".cat-pill").forEach(pill => pill.addEventListener("click", () => { document.querySelectorAll(".cat-pill").forEach(p => p.classList.remove("active")); pill.classList.add("active"); selectedCategory = pill.dataset.cat; renderCatalog(); }));
+    document.getElementById("txtSearchItem").addEventListener("input", renderCatalog);
+  </script>
+</body>
+</html>
